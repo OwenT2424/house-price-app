@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>California House Price Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    label { display: flex; flex-direction: column; font-size: 0.875rem; font-weight: 500; gap: 0.25rem; }
+    input { padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; }
+    button { margin-top: 1rem; width: 100%; padding: 0.75rem; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #result { margin-top: 1rem; padding: 1rem; background: #f3f4f6; border-radius: 6px; font-weight: 600; display: none; }
+    .error { color: #b91c1c; background: #fee2e2 !important; }
+  </style>
+</head>
+<body>
+  <h1>California House Price Predictor</h1>
+  <form id="predict-form">
+    <div class="grid">
+      <label>Median Income ($10k)<input type="number" step="any" id="MedInc" value="8.3252" required /></label>
+      <label>House Age (years)<input type="number" step="any" id="HouseAge" value="41.0" required /></label>
+      <label>Avg Rooms<input type="number" step="any" id="AveRooms" value="6.9841" required /></label>
+      <label>Avg Bedrooms<input type="number" step="any" id="AveBedrms" value="1.0238" required /></label>
+      <label>Population<input type="number" step="any" id="Population" value="322.0" required /></label>
+      <label>Avg Occupancy<input type="number" step="any" id="AveOccup" value="2.5556" required /></label>
+      <label>Latitude<input type="number" step="any" id="Latitude" value="37.88" required /></label>
+      <label>Longitude<input type="number" step="any" id="Longitude" value="-122.23" required /></label>
+    </div>
+    <button type="submit">Predict House Price</button>
+  </form>
+  <div id="result"></div>
+
+  <script>
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resultEl = document.getElementById("result");
+      resultEl.style.display = "block";
+      resultEl.className = "";
+      resultEl.textContent = "Predicting...";
+
+      const payload = {};
+      ["MedInc", "HouseAge", "AveRooms", "AveBedrms", "Population", "AveOccup", "Latitude", "Longitude"].forEach((id) => {
+        payload[id] = parseFloat(document.getElementById(id).value);
+      });
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(JSON.stringify(data.detail || data));
+        resultEl.textContent = `Predicted Median Value: $${data.predicted_price_usd.toLocaleString()}`;
+      } catch (err) {
+        resultEl.className = "error";
+        resultEl.textContent = `Error: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

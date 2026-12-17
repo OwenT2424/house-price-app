@@ -1,0 +1,7 @@
+services:
+  house-price-app:
+    build: .
+    container_name: house-price-app
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
